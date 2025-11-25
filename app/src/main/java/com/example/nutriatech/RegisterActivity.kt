@@ -1,5 +1,6 @@
 package com.example.nutriatech
 
+import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.widget.Button
@@ -11,22 +12,41 @@ class RegisterActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_register)
 
-        val edtName = findViewById<EditText>(R.id.edtName)
-        val edtEmail = findViewById<EditText>(R.id.edtEmailReg)
-        val edtPassword = findViewById<EditText>(R.id.edtPasswordReg)
-        val btnRegister = findViewById<Button>(R.id.btnRegisterConfirm)
+        val edtEmail = findViewById<EditText>(R.id.edtEmail)
+        val edtPassword = findViewById<EditText>(R.id.edtPassword)
+        val edtConfirmPassword = findViewById<EditText>(R.id.edtConfirmPassword)
+        val btnNext = findViewById<Button>(R.id.btnNext)
 
-        btnRegister.setOnClickListener {
-            val name = edtName.text.toString()
+        btnNext.setOnClickListener {
             val email = edtEmail.text.toString()
-            val pass = edtPassword.text.toString()
+            val password = edtPassword.text.toString()
+            val confirmPassword = edtConfirmPassword.text.toString()
 
-            if (name.isNotEmpty() && email.isNotEmpty() && pass.isNotEmpty()) {
-                Toast.makeText(this, "Registro exitoso 🎉", Toast.LENGTH_SHORT).show()
-                finish() // Vuelve a la pantalla anterior
-            } else {
-                Toast.makeText(this, "Por favor completa todos los campos ⚠️", Toast.LENGTH_SHORT).show()
+            if (email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
+                Toast.makeText(this, "Completa todos los campos", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
+
+            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                Toast.makeText(this, "Correo inválido", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (password.length < 6) {
+                Toast.makeText(this, "La contraseña debe tener mínimo 6 caracteres", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (password != confirmPassword) {
+                Toast.makeText(this, "Las contraseñas no coinciden", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // Si todo está OK → avanzar a la pantalla 2
+            val intent = Intent(this, RegisterStep2Activity::class.java)
+            intent.putExtra("email", email)
+            intent.putExtra("password", password)
+            startActivity(intent)
         }
     }
 }
